@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,6 +57,44 @@ class BarrelKvTest {
     void get_onNeverPutKey_returnsEmpty(@TempDir Path tempDir) {
         try (BarrelKv db = new BarrelKv(tempDir, Long.MAX_VALUE)) {
             assertEquals(Optional.empty(), db.get("missing"));
+        }
+    }
+
+    @Test
+    void keys_onEmptyDb_returnsEmptySet(@TempDir Path tempDir) {
+        try (BarrelKv db = new BarrelKv(tempDir, Long.MAX_VALUE)) {
+            assertEquals(Set.of(), db.keys());
+        }
+    }
+
+    @Test
+    void keys_afterPuts_returnsAllPutKeys(@TempDir Path tempDir) {
+        try (BarrelKv db = new BarrelKv(tempDir, Long.MAX_VALUE)) {
+            db.put("a", "1");
+            db.put("b", "2");
+            assertEquals(Set.of("a", "b"), db.keys());
+        }
+    }
+
+    @Test
+    void keys_afterDelete_excludesDeletedKey(@TempDir Path tempDir) {
+        try (BarrelKv db = new BarrelKv(tempDir, Long.MAX_VALUE)) {
+            db.put("a", "1");
+            db.put("b", "2");
+            db.delete("a");
+            assertEquals(Set.of("b"), db.keys());
+        }
+    }
+
+    @Test
+    void keys_afterRestart_reflectsRebuiltKeydir(@TempDir Path tempDir) {
+        try (BarrelKv first = new BarrelKv(tempDir, Long.MAX_VALUE)) {
+            first.put("a", "1");
+            first.put("b", "2");
+            first.delete("a");
+        }
+        try (BarrelKv second = new BarrelKv(tempDir, Long.MAX_VALUE)) {
+            assertEquals(Set.of("b"), second.keys());
         }
     }
 

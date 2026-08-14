@@ -10,6 +10,7 @@
 - ログファイルのサイズ上限によるローテーション
 - 起動時のクラッシュリカバリ(壊れた末尾レコードを検出してスキップ)
 - Hint ファイルによる起動時の高速化
+- 全キーの列挙(keys())
 - `ReentrantReadWriteLock` による並行アクセス対応
 
 ## 必要環境
@@ -69,6 +70,7 @@ import java.nio.file.Path;
 try (BarrelKv db = new BarrelKv(Path.of("./data"), 10 * 1024 * 1024)) {
     db.put("hello", "world");
     db.get("hello");   // Optional[world]
+    db.keys();         // Set["hello"]
     db.delete("hello");
 }
 ```

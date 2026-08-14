@@ -43,7 +43,7 @@ Bitcaskの原理に基づいたシンプルなKey-Valueストアの実装(個人
   - `timestamp`は呼び出し側(`core`層)が生成して渡す。`record`パッケージ内で`System.currentTimeMillis()`等を呼ばない(純粋な変換ロジックとして保つため)
 - `io.github.heruoji.barrelkv.storage` : ログファイルへの読み書き(I/O)
 - `io.github.heruoji.barrelkv.index` : keydir(インメモリインデックス)の管理
-- `io.github.heruoji.barrelkv.core` : Put/Get/Delete/Compactionを提供する公開API
+- `io.github.heruoji.barrelkv.core` : Put/Get/Delete/Compactionを提供する公開API(`keys()`で全キー列挙も可能。`Keydir.keys()`の薄いラッパー)
 
 ## コーディング規約
 - 例外は独自の非チェック例外クラスにラップする(例: `BarrelKvException`)。ただし、壊れたレコードの検出のようにクラッシュリカバリ時に必ず発生しうる想定内の制御フローには例外を使わず、戻り値(`Optional`等)で表現する。例外は真に予期しない異常(I/O異常など)に限定する

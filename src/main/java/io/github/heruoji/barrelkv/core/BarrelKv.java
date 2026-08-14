@@ -102,6 +102,15 @@ public final class BarrelKv implements Closeable {
         }
     }
 
+    public Set<String> keys() {
+        lock.readLock().lock();
+        try {
+            return keydir.keys();
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
     public void delete(String key) {
         lock.writeLock().lock();
         try {
