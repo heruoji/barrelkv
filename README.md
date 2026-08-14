@@ -48,6 +48,17 @@ OK
 > exit
 ```
 
+#### CLI コマンド一覧
+
+| コマンド | 説明 |
+|---|---|
+| `put <key> <value>` | `key` に `value` を書き込む(既存キーの場合は上書き) |
+| `get <key>` | `key` の値を取得する。存在しない場合は `(not found)` と表示 |
+| `delete <key>` | `key` を削除する(tombstone レコードを追記) |
+| `compact` | 古いログファイルを整理し、有効な最新エントリのみ書き直す |
+| `help` | コマンド一覧を表示する |
+| `exit` / `quit` | CLI を終了する |
+
 ### 単体で配布する
 
 Gradle が使えない相手にも配布したい場合は、実行スクリプト付きの配布物を作れます。
@@ -74,6 +85,18 @@ try (BarrelKv db = new BarrelKv(Path.of("./data"), 10 * 1024 * 1024)) {
     db.delete("hello");
 }
 ```
+
+#### 公開 API 一覧(`core.BarrelKv`)
+
+| メソッド | 説明 |
+|---|---|
+| `BarrelKv(Path directory, long maxFileSizeBytes)` | `directory` 内のログファイル群から keydir を再構築して起動する。`maxFileSizeBytes` はログローテーションのサイズ上限 |
+| `void put(String key, String value)` | `key` に `value` を書き込む(既存キーの場合は上書き) |
+| `Optional<String> get(String key)` | `key` の値を取得する。存在しない場合は `Optional.empty()` |
+| `void delete(String key)` | `key` を削除する(tombstone レコードを追記) |
+| `Set<String> keys()` | 現在保持している全キーを返す(防御的コピー) |
+| `void compact()` | 古いログファイルを整理し、有効な最新エントリのみアクティブファイルへ書き直す |
+| `void close()` | Hint ファイルを書き出してからクローズする。`try-with-resources` での利用を推奨 |
 
 JShell でその場で試すこともできます。
 
